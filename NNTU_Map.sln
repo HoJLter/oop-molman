@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NNTU_Map", "NNTU_Map\NNTU_Map.csproj", "{42AA489F-3DEE-43D1-9BCA-21C330B17380}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{1172F661-2093-4A06-B01F-72221F4C8B32}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{548FE634-9B90-4932-A22B-60CBC97BC64E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{42AA489F-3DEE-43D1-9BCA-21C330B17380}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42AA489F-3DEE-43D1-9BCA-21C330B17380}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42AA489F-3DEE-43D1-9BCA-21C330B17380}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42AA489F-3DEE-43D1-9BCA-21C330B17380}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1172F661-2093-4A06-B01F-72221F4C8B32}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1172F661-2093-4A06-B01F-72221F4C8B32}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1172F661-2093-4A06-B01F-72221F4C8B32}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1172F661-2093-4A06-B01F-72221F4C8B32}.Release|Any CPU.Build.0 = Release|Any CPU
+		{548FE634-9B90-4932-A22B-60CBC97BC64E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{548FE634-9B90-4932-A22B-60CBC97BC64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{548FE634-9B90-4932-A22B-60CBC97BC64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{548FE634-9B90-4932-A22B-60CBC97BC64E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
