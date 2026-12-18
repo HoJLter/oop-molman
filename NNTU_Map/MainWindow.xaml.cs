@@ -35,7 +35,7 @@ public partial class MainWindow : Window
         ScheduleDatePicker.SelectedDate = DateTime.Today;
         GroupTextBox.TextChanged += (_, _) =>
         {
-            controller.SelectGroup("");
+            controller.ClearGroup();
             ShowDay();
         };
         SizeChanged += (_, _) => MapImage.MaxHeight = Math.Max(1, ActualHeight - 200);
@@ -54,8 +54,8 @@ public partial class MainWindow : Window
     private void FloorComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (updating || FloorComboBox.SelectedItem is not int) return;
-        SearchBox.Clear();
-        Search();
+        if (SearchBox.Text.Length == 0) Search();
+        else SearchBox.Clear();
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -96,29 +96,16 @@ public partial class MainWindow : Window
         finally { updating = false; }
     }
 
-    private MapAtlas? atlas;
-    private string? currentResource;
-
     private void ShowImage(string? path)
     {
         MapImage.Source = null;
-        if (string.IsNullOrEmpty(path)) return;
+        if (string.IsNullOrWhiteSpace(path)) return;
         try
         {
-            string building = Path.GetFileName(Path.GetDirectoryName(path))!;
-            string resource = $"maps/{building}.map";
-            if (currentResource != resource || atlas == null)
-            {
-                using var file = typeof(MainWindow).Assembly.GetManifestResourceStream(resource)
-                    ?? throw new FileNotFoundException(resource);
-                atlas = new MapAtlas(file);
-                currentResource = resource;
-            }
-            var plan = atlas.Read(Path.GetFileName(path));
-            MapImage.Source = BitmapSource.Create(plan.Width, plan.Height, 96, 96,
-                System.Windows.Media.PixelFormats.Bgra32, null, plan.Bgra, plan.Width * 4);
+            var uri = new Uri("pack://application:,,,/NNTU_Map;component/" + path);
+            MapImage.Source = new BitmapImage(uri);
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UriFormatException or NotSupportedException)
         {
             StatusText.Text = "Изображение недоступно";
         }

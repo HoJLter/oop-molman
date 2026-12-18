@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Core/Core.csproj" />
-    <None Update="Data/Buildings.json" CopyToOutputDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Maps/*.map" LogicalName="maps/%(Filename).map" />
+    <None Update="Data/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets/**/*.png" />
   </ItemGroup>
 </Project>
