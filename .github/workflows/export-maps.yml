@@ -1,0 +1,68 @@
+name: Export map resources
+on:
+  push:
+    branches: [migration/png-json]
+    paths: ['.github/workflows/export-maps.yml']
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Restore PNG and JSON files from existing assets
+        working-directory: NNTU_Map
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const z = require('node:zlib');
+          function uint(n) {
+            const b = Buffer.alloc(4);
+            b.writeUInt32BE(n);
+            return b;
+          }
+          function chunk(type, data) {
+            const body = Buffer.concat([Buffer.from(type), data]);
+            return Buffer.concat([uint(data.length), body, uint(z.crc32(body))]);
+          }
+          for (let i=1; i<=6; i++) {
+            const file = fs.readFileSync('Maps/'+i+'.map');
+            const start = file.readUInt32LE(0)+4;
+            const index = z.brotliDecompressSync(file.subarray(4,start));
+            const tiles = z.brotliDecompressSync(file.subarray(start));
+            let pos=0;
+            function next() { const v=index.readUInt32LE(pos); pos+=4; return v; }
+            const count=next();
+            const dir='Assets/maps/'+i+'/';
+            fs.mkdirSync(dir,{recursive:true});
+            for(let n=0;n<count;n++) {
+              const length=next();
+              const name=index.toString('utf8',pos,pos+length);
+              if(!/^[^/\\]+\.png$/.test(name)) throw Error(name);
+              pos+=length;
+              const w=next(),h=next();
+              const rows=Buffer.alloc((4*w+1)*h);
+              for(let y=0;y<h;y+=64) for(let x=0;x<w;x+=64) {
+                const base=next()*16384;
+                for(let j=0;j<64 && y+j<h;j++) {
+                  const offset=(y+j)*(4*w+1)+1+4*x;
+                  for(let k=0;k<64 && x+k<w;k++) {
+                    const a=base+j*256+k*4,b=offset+k*4;
+                    rows[b]=tiles[a+2]; rows[b+1]=tiles[a+1];
+                    rows[b+2]=tiles[a]; rows[b+3]=tiles[a+3];
+                  }
+                }
+              }
+              const header=Buffer.concat([uint(w),uint(h),Buffer.from([8,6,0,0,0])]);
+              fs.writeFileSync(dir+name,Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
+                chunk('IHDR',header),chunk('IDAT',z.deflateSync(rows,{level:3})),chunk('IEND',Buffer.alloc(0))]));
+            }
+          }
+          JS
+          python3 -m zipfile -e Data/schedules.zip Data/schedules
+          git add Assets/maps Data/schedules
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Восстановить PNG и JSON из ресурсов карты'
+          git push origin HEAD:migration/png-json
